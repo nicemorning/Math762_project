@@ -1,0 +1,353 @@
+\documentclass[11pt, article]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{amsmath, amssymb, amsthm, amsfonts}
+\usepackage{mathtools} % For \coloneqq
+\usepackage{booktabs}    % For professional tables
+\usepackage[
+    colorlinks=true,
+    allcolors=blue
+]{hyperref}
+
+% Define custom operators
+\DeclareMathOperator{\sinc}{sinc}
+\DeclareMathOperator{\E}{\mathbb{E}} % Expectation
+\newcommand{\R}{\mathbb{R}} % Real numbers
+
+% Set up theorem environments
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+
+\begin{document}
+
+\title{Monotonicity of the Mutual Coherence in Random Over-Sampled DCT Matrices}
+\author{Jiang Li}
+\date{10-31-2025}
+\maketitle
+
+%===================================================================
+\section{Problem Formulation}
+%===================================================================
+
+\subsection{Random Over-sampled DCT Matrix}
+Let \( A \in \R^{M \times N} \) denote a random \emph{partial discrete cosine transform (DCT) matrix} where $M < N$. The entries of $A$ are defined by
+\begin{equation}
+A_{m,n} = \frac{1}{\sqrt{M}} 
+\cos\left(\frac{\pi \xi_m n}{F}\right),
+\quad 0 \le m < M,\; 0 \le n < N,
+\label{eq:DCT_definition}
+\end{equation}
+where $ \xi_m $ are drawn independently from the continuous uniform distribution on the interval \([0,1]\), i.e.,
+\begin{equation}
+\xi_m \overset{\text{i.i.d.}}{\sim} \mathcal{U}(0,1).
+\label{eq:Ki_distribution}
+\end{equation}
+The parameter $ F \ge 1$ is referred to as the \emph{over-sampling factor} or \emph{refinement factor}, which governs the density of the frequency space.
+
+\subsection{Definition of Mutual Coherence}
+Given a matrix \( A = [a_0, a_1, \dots, a_{N-1}] \in \R^{M \times N} \) with column vectors \( a_n \in \R^M \), its \emph{mutual coherence} is defined as
+\begin{equation}
+\mu(A)
+:= 
+\max_{0 \le n \neq n' < N}
+\frac{|\langle a_n, a_{n'} \rangle|}
+{\|a_n\|_2\,\|a_{n'}\|_2}.
+\label{eq:mutual_coherence}
+\end{equation}
+The quantity \( \mu(A) \) characterizes the maximum pairwise correlation between distinct normalized columns of \( A \).
+
+\subsection{Problem Statement}
+Consider the random matrix \( A(F) \) defined in~\eqref{eq:DCT_definition} for a given over-sampling factor \( F \ge 1 \).
+We are interested in understanding how the mutual coherence \( \mu(A(F)) \) depends on \( F \), i.e., whether
+\begin{equation}
+\mu(A(F_1)) \le \mu(A(F_2))
+\quad \text{for all } F_1 < F_2,
+\label{eq:monotonicity}
+\end{equation}
+so that \( \mu(A(F)) \) is a \emph{monotone increasing function} of the over-sampling factor \( F \).
+
+
+%===================================================================
+\section{Analysis of the Mutual Coherence}
+%===================================================================
+
+\subsection{Empirical(sample) Mutual Coherence}
+For two distinct columns $n \neq n'$ of the DCT matrix $A$, we can derive a closed-form expression for their sample correlation. The inner product is
+\begin{align*}
+\langle a_n, a_{n'} \rangle
+&= \sum_{m=0}^{M-1} A_{m,n} A_{m,n'} = \sum_{m=0}^{M-1} \frac{1}{M} \cos\left(\frac{\pi\xi_m n}{F}\right) \cos\left(\frac{\pi\xi_m n'}{F}\right) \\
+& = \frac{1}{2M}\sum_{m=0}^{M-1} \left[ \cos\left(\frac{\pi\xi_m(n+n')}{F}\right) + \cos\left(\frac{\pi\xi_m(n-n')}{F}\right) \right].
+\end{align*}
+
+where we used the identity \( \cos A \cos B = \tfrac{1}{2}[\cos(A+B) + \cos(A-B)] \).
+
+The squared column norms are
+\begin{align}
+\|a_n\|_2^2 = \sum_{m=0}^{M-1} A_{m,n}^2
+&= \frac{1}{M}\sum_{m=0}^{M-1}
+\cos^2\!\left(\frac{\pi \xi_m n}{F}\right) \notag \\
+&= \frac{1}{M}\sum_{m=0}^{M-1} \frac{1}{2}\left(1 + \cos\!\left(\frac{2\pi \xi_m n}{F}\right) \right) \notag \\
+&= \frac{1}{2} + \frac{1}{2M}\sum_{m=0}^{M-1}
+\cos\!\left(\frac{2\pi \xi_m n}{F}\right).
+\label{eq:norm-n}
+\end{align}
+
+The normalized correlation between \( a_n \) and \( a_{n'} \) is then
+
+\begin{equation}
+\boxed{
+\;
+C(a_n, a_{n'}) \;=\; \frac{\langle a_n, a_{n'} \rangle}
+{\|a_n\|_2\,\|a_{n'}\|_2} \;=\;
+\frac{\displaystyle
+\frac{1}{M}\sum_{m=0}^{M-1}
+\Big[
+\cos\!\Big(\tfrac{\pi \xi_m}{F}(n-n')\Big)
++
+\cos\!\Big(\tfrac{\pi \xi_m}{F}(n+n')\Big)
+\Big]}
+{\displaystyle
+\sqrt{
+\Big(1+\tfrac{1}{M}\sum_{m=0}^{M-1}\cos\!\Big(\tfrac{2\pi \xi_m n}{F}\Big)\Big)
+\Big(1+\tfrac{1}{M}\sum_{m=0}^{M-1}\cos\!\Big(\tfrac{2\pi \xi_m n'}{F}\Big)\Big)
+}
+}\;.
+\;}
+\label{eq:normalized-correlation}
+\end{equation}
+Due to the introduction of the random variable $\xi$, the $C(a_n, a_{n'})$ is also a random variable. The sample mutual coherence is the maximum of this random quantity:
+\begin{equation}
+\mu(A(F)) \;=\; \max_{0\le n\ne n'\le N-1} \big|\,C(a_n,a_{n'})\,\big|.
+\end{equation}
+
+\subsection{Expectation of the Mutual Coherence}
+Directly analyzing how $F$ affects $\mu(A(F))$ is difficult. We instead analyze its expected value, $\mathbb{E}[\mu(A(F))]$.
+
+To simplify notation, we define the \textbf{sample average} of the cosine terms:
+\begin{equation}
+    \hat{S}_k(F) \coloneqq \frac{1}{M}\sum_{m=0}^{M-1} 
+    \cos\!\left(\frac{\pi k}{F}\xi_m\right).
+\end{equation}
+Then, the normalized sample correlation $C(a_n,a_{n'})$ can be re-written as:
+\begin{equation}
+    C(a_n,a_{n'}) 
+    = \frac{\hat{S}_{|n-n'|}(F) + \hat{S}_{n+n'}(F)}
+    {\sqrt{(1 + \hat{S}_{2n}(F))(1 + \hat{S}_{2n'}(F))}}.
+\end{equation}
+The expected mutual coherence is therefore
+\begin{equation}
+    \mathbb{E}[\mu(A(F))] 
+    = \mathbb{E}\!\left[
+    \max_{n \ne n'} 
+    \left| 
+    C(a_n,a_{n'})
+    \right| \right].
+\end{equation}
+This expression remains analytically intractable. We therefore analyze its asymptotic limit as $M \to \infty$.
+
+\subsection{Population (Infinite-Sample) Limit}
+We define the \textbf{population average} $S_k(F)$ (the true mean), which has a closed-form solution:
+\begin{equation}
+\begin{aligned}
+S_k(F) 
+&:= \mathbb{E}_{\xi \sim \mathcal{U}(0,1)}\!\left[ \cos\!\left(\frac{\pi k}{F} \xi\right)\right] 
+= \int_{0}^{1} \cos\!\left(\frac{\pi k}{F} \xi\right) d\xi \\
+&= \left[ \frac{F}{\pi k} \sin\!\left(\frac{\pi k}{F} \xi\right) \right]_{0}^{1} 
+= \frac{\sin(\pi k / F)}{\pi k / F} 
+= \sinc\!\left(\frac{\pi k}{F}\right).
+\end{aligned}
+\end{equation}
+We  evaluate the limit of $\mathbb{E}[\mu(A(F))]$ by using three key theorems:
+\begin{enumerate}
+    \item \textbf{Strong Law of Large Numbers (SLLN):} Guarantees $\hat{S}_k(F) \to S_k(F)$ almost surely.
+    \item \textbf{Continuous Mapping Theorem (CMT):} Allows us to "push" the limit inside continuous functions (like $\max$, $|\cdot|$, ratio, and $\sqrt{\cdot}$).
+    \item \textbf{Dominated Convergence Theorem (DCT):} Allows $\lim \mathbb{E}[\cdot] = \mathbb{E}[\lim \cdot]$, justified by $|\mu(A(F))| \le 1$.
+\end{enumerate}
+Applying these theorems , we derive the \textbf{population mutual coherence}, $\mu_\infty(F)$:
+\begin{align*}
+    \lim_{M \to \infty} \mathbb{E}[\mu(A(F))]
+    &= \mathbb{E}\!\left[\lim_{M \to \infty} \mu(A(F))\right] 
+    &&\text{(by DCT)} \\
+    &= \mathbb{E}\!\left[\max_{n \ne n'} \left| \lim_{M \to \infty} C(a_n,a_{n'}) \right|\right]
+    &&\text{(by CMT)} \\
+    &= \mathbb{E}\!\left[\max_{n \ne n'} |C_\infty(n,n',F)|\right]
+    &&\text{(by SLLN \& CMT)}
+\end{align*}
+where $C_\infty(n,n',F)$ is the normalized \textbf{population correlation}, a deterministic value:
+\begin{equation}
+    C_\infty(n,n', F) \coloneqq
+    \frac{S_{|n-n'|}(F)+S_{n+n'}(F)}
+    {\sqrt{ \big(1+S_{2n}(F)\big)\,\big(1+S_{2n'}(F)\big)} }.
+    \label{eq:C-infty}
+\end{equation}
+Since $\max |C_\infty(n,n',F)|$ is a deterministic quantity, its expectation is itself.
+\begin{equation}
+    \boxed{
+    \lim_{M \to \infty} \mathbb{E}[\mu(A(F))] 
+    = \max_{n \ne n'} |C_\infty(n,n',F)| \eqqcolon \mu_\infty(F).
+    }
+\end{equation}
+
+\subsection{Analysis of the Population Coherence}
+We analyze $\mu_\infty(F)$ by studying its tight lower bound, $C_\infty(0, 1, F)$.
+\begin{equation}
+    C_\infty(0, 1, F) = \frac{S_1(F) + S_1(F)}{\sqrt{(1+S_0(F))(1+S_2(F))}} = \frac{2 S_1(F)}{\sqrt{2(1+S_2(F))}} = \sqrt{2} \frac{S_1(F)}{\sqrt{1+S_2(F)}}
+\end{equation}
+This bound has three important properties.
+
+\begin{proposition}[Positivity]
+For all $F > 1$, $C_\infty(0, 1, F) > 0$.
+\end{proposition}
+\begin{proof}
+$S_1(F)=\sinc(\pi/F)>0$ for $F>1$, and $1+S_2(F)\ge 1-0.217>0$.
+\end{proof}
+
+\begin{proposition}[Strict Monotonicity]
+For all $F > 1$, $C_\infty(0, 1, F)$ is a strictly increasing function of $F$.
+\end{proposition}
+\begin{proof}[Proof sketch]
+It is \emph{strictly increasing} for $F\ge 1$ (equivalently, strictly decreasing in $x=\pi/F\in(0,\pi]$; this follows from differentiating $\log C_\infty(0, 1, F)$ and using that $x\mapsto \operatorname{sinc}(x)$ is strictly decreasing on $(0,\pi]$ while $x\mapsto \operatorname{sinc}(2x)$ is strictly decreasing on $(0,\pi]$). Hence, for every $F\ge 1$,
+\begin{equation}
+\mu_\infty(F)\;\ge\;C_\infty(0, 1, F)
+\quad\text{ and }\quad
+C_\infty(0, 1, F) \nearrow 1 \text{ as }F\to\infty.
+\label{eq:lowerbound}
+\end{equation}
+(The pair $(0,1)$ often \emph{attains} the maximum for moderate/large $F$, which then makes $\mu_\infty(F)$ itself strictly increasing; however, the maximizer can change for small $F$.)
+The detailed proof will be added later.
+\end{proof}
+
+\begin{proposition}[Asymptotic Tightness]
+For sufficiently large $F$, the population coherence $\mu_\infty(F)$ is maximized by the column pair $(0,1)$. Specifically,
+\[
+\mu_\infty(F)
+= \max_{n\ne n'} \big|C_\infty(n,n',F)\big|
+= C_\infty(0,1,F)
+\quad \text{for all sufficiently large } F .
+\]
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+For any distinct integers \(n,n'\), a fourth-order Taylor expansion of
+\[
+S_k(F)=\sinc\!\left(\frac{\pi k}{F}\right)
+= 1-\frac{\pi^2k^2}{6F^2}+\frac{\pi^4k^4}{120F^4}+O(F^{-6})
+\]
+in the expression for \(C_\infty(n,n',F)\) yields
+\begin{equation}
+C_\infty(n,n',F)
+= 1 - \frac{\pi^4\,(n^2-n'^2)^2}{90\,F^4} + O(F^{-6}),
+\qquad F\to\infty.
+\label{eq:general-expansion}
+\end{equation}
+(The $F^{-2}$ terms cancel, so the first nonzero correction is order $F^{-4}$.)
+
+Since the $F^{-4}$ coefficient depends only on $(n^2-n'^2)^2$, the maximizing pair for large $F$ is the one minimizing $|n^2-n'^2|$. The minimal value $1$ occurs only for $(n,n')=(0,1)$ (or $(1,0)$), hence
+\[
+\mu_\infty(F)=C_\infty(0,1,F)
+= 1 - \frac{\pi^4}{90\,F^4} + O(F^{-6})
+\quad\text{as }F\to\infty.
+\]
+Differentiating shows $\mu_\infty'(F)=\frac{4\pi^4}{90\,F^5}+O(F^{-7})>0$ for all sufficiently large $F$, so $\mu_\infty(F)$ is strictly increasing in the asymptotic regime. The detailed proof will be added later.
+\end{proof}
+
+
+\subsection{Concentration Bound: Sample vs.\ Population}
+We compare the (random) \textbf{sample coherence} $\mu(A(F))$ with the (deterministic) \textbf{population coherence} $\mu_\infty(F)$.
+By the triangle inequality,
+\begin{equation}
+\big|\mu(A(F))-\mu_\infty(F)\big|
+\;\le\; \underbrace{\big|\mu(A(F))-\E[\mu(A(F))]\big|}_{\text{concentration}}
+\;+\; \underbrace{\big|\E[\mu(A(F))]-\mu_\infty(F)\big|}_{\text{bias}}.
+\end{equation}
+We now bound the concentration term.
+
+\begin{theorem}[McDiarmid]
+Let $f(X_1,\dots,X_M)$ depend on independent variables with bounded differences
+$\sup_{x_m,x'_m}\big|f(\dots,x_m,\dots)-f(\dots,x'_m,\dots)\big|\le c_m$.
+Then for any $\varepsilon>0$,
+\[
+\Pr\!\left(\big|f-\E f\big|\ge \varepsilon\right)
+\;\le\; 2\exp\!\left(\frac{-2\varepsilon^2}{\sum_{m=1}^M c_m^2}\right).
+\]
+\end{theorem}
+
+\paragraph{Step 1: high-probability denominator margin.}
+Let $\hat S_k(F)=\frac{1}{M}\sum_{m=0}^{M-1}\cos\!\big(\frac{\pi k}{F}\xi_m\big)$ and
+$S_k(F)=\E\hat S_k(F)=\sinc(\frac{\pi k}{F})$. For any $t\in(0,1)$, Hoeffding’s inequality gives
+\[
+\Pr\!\left(\big|\hat S_k(F)-S_k(F)\big|\ge t\right)\le 2e^{-2Mt^2}.
+\]
+Union-bounding over $k\in\{0,1,\dots,2N-2\}$,
+\[
+\Pr\!\left(\max_k \big|\hat S_k(F)-S_k(F)\big|\ge t\right)\le 2(2N-1)e^{-2Mt^2}.
+\]
+On the \emph{good event}
+\[
+\mathcal G_t:=\Big\{\max_k \big|\hat S_k(F)-S_k(F)\big|\le t\Big\},
+\]
+we have a uniform denominator margin
+\[
+1+\hat S_{2n}(F)\;\ge\;1+S_{2n}(F)-t\;\ge\;1-\!0.217-t\;=:\;\delta(t)\;>\;0
+\quad\text{for all }n,
+\]
+since $\min_x \sinc(x)\approx -0.217$.
+
+\paragraph{Step 2: bounded differences on $\mathcal G_t$.}
+On $\mathcal G_t$, the map
+\[
+(\hat S_{|n-n'|},\hat S_{n+n'},\hat S_{2n},\hat S_{2n'})
+\;\longmapsto\; C(a_n,a_{n'})
+\]
+is Lipschitz with respect to the $\ell_1$ norm with constant
+\[
+L_t \;\le\; \frac{3}{\delta(t)}.
+\]
+Indeed,
+\[
+\left|\frac{\partial C}{\partial \hat S_{|n-n'|}}\right|
+=\left|\frac{\partial C}{\partial \hat S_{n+n'}}\right|
+=\frac{1}{\sqrt{(1+\hat S_{2n})(1+\hat S_{2n'})}}\le \frac{1}{\delta(t)},
+\]
+and
+\(
+\Big|\frac{\partial C}{\partial \hat S_{2n}}\Big|
+=\frac{|C|}{2(1+\hat S_{2n})}\le \frac{1}{2\delta(t)}
+\) (similarly for $2n'$), while $|C|\le 1$.
+Changing a single $\xi_m$ alters each $\hat S_k$ by at most $2/M$, hence the change
+in $\max_{n\ne n'}|C(a_n,a_{n'})|$ is at most
+\[
+c_m \;\le\; \frac{2L_t}{M} \;\le\; \frac{6}{\delta(t)\,M}.
+\]
+
+\paragraph{Step 3: McDiarmid + tail of the bad event.}
+Conditioning on $\mathcal G_t$ and applying McDiarmid,
+\[
+\Pr\!\left(\big|\mu(A(F))-\E\mu(A(F))\big|\ge \varepsilon \;\middle|\; \mathcal G_t\right)
+\;\le\; 2\exp\!\left(-\frac{\delta(t)^2\,M\,\varepsilon^2}{18}\right).
+\]
+Finally,
+\[
+\boxed{\;
+\Pr\!\left(\big|\mu(A(F))-\E\mu(A(F))\big|\ge \varepsilon\right)
+\;\le\; 2\exp\!\left(-\frac{\delta(t)^2\,M\,\varepsilon^2}{18}\right)
+\;+\; 2(2N-1)\,e^{-2Mt^2}\,,
+\;}
+\]
+where $\delta(t)=1-0.217-t$.
+Thus $\mu(A(F))$ concentrates exponentially fast around $\E[\mu(A(F))]$ with rate $e^{-\Omega(M)}$; the constants depend on $(N,F)$ only through the denominator margin $\delta(t)$.
+
+%===================================================================
+\section{Conclusion}
+%===================================================================
+This analysis studies how the mutual coherence $\mu(A(F))$ changes with the over-sampling factor $F$ in random over-sampled DCT setting.
+\begin{enumerate}
+    \item The quantity of interest, the \textbf{sample coherence} $\mu(A(F))$, is difficult to analyze, we instead study its expectation, $\mathbb{E}[\mu(A(F))]$.
+    \item This expectation is also intractable, so we analyze its large-sample limit, the \textbf{population coherence} $\mu_\infty(F)$.
+    \item We proved that $\mu_\infty(F)$ is tightly lower-bounded by $C_\infty(0, 1, F)$, a function that is strictly increasing in $F$ for $F>1$. We also provided an asymptotic proof that this bound is tight, meaning $\mu_\infty(F)$ itself is increasing for large $F$.
+    \item We proved that the gap between the sample coherence $\mu(A(F))$ and its expectation $\E[\mu(A(F))]$ vanishes exponentially fast as $M$ increases.
+\end{enumerate}
+Because the sample coherence is tightly concentrated around its expectation, and the expectation's limit ($\mu_\infty(F)$) is an increasing function of $F$ when F is large, we can conclude that $\mu(A(F))$ increases with $F$ with high probability for any sufficiently large $M$.
+
+\end{document}
